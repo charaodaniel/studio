@@ -944,6 +944,22 @@
       "updated": "2026-11-12T18:18:52.569Z",
       "collectionId": "b1wtu7ah1l75gen",
       "collectionName": "rides"
+    },
+    {
+      "id": "ride_local_1796246658215",
+      "driver": "usr_local_1768091420000",
+      "passenger": null,
+      "passenger_anonymous_name": "Hsh vdd",
+      "origin_address": "Rua  mv",
+      "destination_address": "Rua 21 abril.    635",
+      "fare": 150,
+      "status": "accepted",
+      "started_by": "driver",
+      "is_negotiated": false,
+      "created": "2026-12-02T21:24:18.215Z",
+      "updated": "2026-12-02T21:24:18.215Z",
+      "collectionId": "b1wtu7ah1l75gen",
+      "collectionName": "rides"
     }
   ],
   "documents": [],
