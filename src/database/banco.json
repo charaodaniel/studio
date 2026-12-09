@@ -1002,7 +1002,7 @@
       "origin_address": "Rua  mv",
       "destination_address": "Rua 21 abril.    635",
       "fare": 150,
-      "status": "accepted",
+      "status": "canceled",
       "started_by": "driver",
       "is_negotiated": false,
       "created": "2026-12-02T21:24:18.215Z",
