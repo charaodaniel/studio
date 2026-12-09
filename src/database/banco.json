@@ -48,6 +48,30 @@
       ],
       "avatar": "",
       "password_placeholder": "123456789"
+    },
+    {
+      "id": "usr_local_1796816069603",
+      "collectionId": "_pb_users_auth_",
+      "collectionName": "users",
+      "created": "2026-12-09T11:34:29.603Z",
+      "updated": "2026-12-09T11:34:29.604Z",
+      "name": "DANIEL CHARAO MACHADO",
+      "email": "danielcharaomachado@hotmail.com",
+      "phone": "55996393353",
+      "role": [
+        "Motorista"
+      ],
+      "avatar": "",
+      "password_placeholder": "1234567890",
+      "driver_status": "offline",
+      "driver_vehicle_model": "",
+      "driver_vehicle_plate": "",
+      "driver_cnpj": "",
+      "driver_pix_key": "",
+      "driver_fare_type": "km",
+      "driver_km_rate": 2.5,
+      "driver_accepts_rural": false,
+      "disabled": false
     }
   ],
   "rides": [
