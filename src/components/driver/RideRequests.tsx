@@ -228,7 +228,7 @@ export function RideRequests({ setDriverStatus, manualRideOverride, onManualRide
                 return { ...(currentData || {}), rides: updatedRides } as DatabaseContent;
             });
 
-            const passenger = db?.users.find(u => u.id === ride.passenger);
+            const passenger = db?.users?.find(u => u.id === ride.passenger);
             const updatedRide = { ...ride, status: 'accepted' as const, expand: { passenger } };
 
             toast({ title: "Corrida Aceita!", description: `Você aceitou a corrida de ${updatedRide.expand?.passenger?.name}.` });

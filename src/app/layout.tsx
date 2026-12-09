@@ -4,6 +4,9 @@ import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { FirebaseProvider } from '@/contexts/FirebaseContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { FirebaseErrorBoundary } from '@/components/shared/FirebaseErrorBoundary';
 
 const APP_NAME = "CEOLIN Mobilidade Urbana";
 const APP_DEFAULT_TITLE = "CEOLIN Mobilidade Urbana";
@@ -60,21 +63,38 @@ export const viewport: Viewport = {
   themeColor: "#FFFFFF",
 };
 
+const themeInitScript = `
+  (function() {
+    try {
+      var saved = localStorage.getItem('ceolin-theme');
+      var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (isDark) document.documentElement.classList.add('dark');
+    } catch (e) {}
+  })();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${spaceGrotesk.variable} h-full`}>
+    <html lang="pt-BR" className={`${inter.variable} ${spaceGrotesk.variable} h-full`} suppressHydrationWarning>
        <head>
         <meta name="mobile-web-app-capable" content="yes" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="font-body antialiased h-full bg-background">
-        <AuthProvider>
-          {children}
-          <Toaster />
-        </AuthProvider>
+        <ThemeProvider>
+          <FirebaseErrorBoundary>
+            <FirebaseProvider>
+              <AuthProvider>
+                {children}
+                <Toaster />
+              </AuthProvider>
+            </FirebaseProvider>
+          </FirebaseErrorBoundary>
+        </ThemeProvider>
       </body>
     </html>
   );

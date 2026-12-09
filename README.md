@@ -1,93 +1,130 @@
-# CEOLIN Mobilidade Urbana - Protótipo Funcional
+# CEOLIN Mobilidade Urbana
 
-![CEOLIN](https://placehold.co/1200x300/1E3A8A/FFFFFF?text=CEOLIN%20Mobilidade%20Urbana)
-
-Bem-vindo ao repositório do protótipo funcional do aplicativo **CEOLIN Mobilidade Urbana**. Este projeto demonstra uma aplicação web completa com painéis para administradores, motoristas, passageiros e atendentes.
+Aplicação web e PWA de mobilidade urbana (**CEOLIN LTDA — Manoel Viana, RS**) construída com **Next.js 14 (App Router)**, **React 18**, **TypeScript**, **Tailwind CSS** e **shadcn/ui**. O projeto contempla painéis dedicados para passageiros, motoristas, atendentes (operadores) e administradores.
 
 ---
 
-## 🚀 Conceito: "Git as a CMS" (Sistema de Gerenciamento de Conteúdo)
+## 🚀 Stack Tecnológica
 
-Este protótipo utiliza uma abordagem inovadora de **"Git as a CMS"**. Isso significa que o aplicativo não precisa de um banco de dados tradicional. Em vez disso:
-
--   **O "Banco de Dados" é um Arquivo JSON:** Todos os dados da aplicação (usuários, corridas, documentos, etc.) são armazenados em um único arquivo: `src/database/banco.json`.
--   **Alterações são Salvas como Commits:** Quando um administrador edita ou adiciona dados através do painel de admin (por exemplo, ao criar um novo usuário), o aplicativo usa a API do GitHub para criar um novo `commit` no repositório, atualizando o arquivo `banco.json`.
--   **Deploy Automático:** A plataforma de hospedagem (como Vercel ou Firebase App Hosting) detecta o novo commit e automaticamente faz o deploy de uma nova versão do site com os dados atualizados.
-
-Este método simplifica a infraestrutura, elimina a necessidade de gerenciar um banco de dados externo e fornece um histórico de versões natural para todo o conteúdo da aplicação.
-
-Para mais detalhes técnicos, consulte o [**Guia de Funcionamento do CMS**](./docs/painel-edicao-sem-banco.md).
+- **Framework:** Next.js `14.2.35` (App Router, `output: 'standalone'`)
+- **UI & Estilo:** React 18, Tailwind CSS 3, Radix UI / shadcn/ui, Lucide Icons
+- **Formulários & Validação:** React Hook Form + Zod
+- **Recursos Adicionais:**
+  - Alertas sonoros com `howler` (`public/sounds/`)
+  - Exportação de relatórios de corridas em PDF com `jspdf` e `jspdf-autotable`
+  - Gráficos com `recharts`
+  - Suporte a PWA (`public/manifest.json` e `public/sw.js`)
 
 ---
 
-## 🛠️ Configuração e Instalação Local
+## 🗺️ Rotas da Aplicação
 
-Siga os passos abaixo para executar o projeto em seu ambiente de desenvolvimento.
+| Rota | Descrição |
+| :--- | :--- |
+| `/` | Painel principal do **Passageiro** (solicitação de corrida, motoristas online, status em tempo real). |
+| `/passenger` | Perfil, histórico de corridas e conversas do passageiro. |
+| `/driver` | Painel do **Motorista** (status online/offline/em viagem, solicitações, corrida manual, chat, histórico e perfil/tarifas). |
+| `/operator` | Painel do **Atendente** (monitoramento em tempo real de motoristas, listas de usuários e central de conversas). |
+| `/admin` | Painel do **Administrador** (visão geral e gerenciamento de usuários). |
+| `/admin/conversations` | Central de conversas e gerenciamento administrativo de atendimentos. |
+| `/docs` | Central de Ajuda, documentação de uso e informações institucionais. |
+| `/reset-password` | Redefinição de senha via token do PocketBase. |
+| `/api/save-content` | API Route (`GET` / `POST`) para leitura e atualização de `src/database/banco.json` via GitHub API. |
+
+---
+
+## 🏗️ Arquitetura de Dados (Modelo Híbrido)
+
+O projeto opera atualmente em um modelo híbrido entre persistência via arquivo JSON versionado no Git ("Git as a CMS") e integrações parciais com PocketBase:
+
+1. **Persistência Principal (`src/database/banco.json` + `/api/save-content`):**
+   - Armazena `users`, `rides`, `documents`, `chats`, `messages` e `institutional_info`.
+   - O hook `useDatabaseManager` consulta e grava dados por meio de `/api/save-content`, que lê e cria commits diretamente no repositório GitHub usando `GITHUB_TOKEN`, `GITHUB_REPO_OWNER` e `GITHUB_REPO_NAME` (com tratamento de conflito de SHA `409`).
+   - Consulte os detalhes em [`docs/painel-edicao-sem-banco.md`](./docs/painel-edicao-sem-banco.md).
+2. **Autenticação (`src/contexts/AuthContext.tsx`):**
+   - Valida credenciais (e-mail ou telefone + senha) contra `src/database/banco.json` e mantém a sessão do usuário no `localStorage` (`ceolin-auth-user`).
+3. **Integração Parcial com PocketBase (`src/lib/pocketbase.ts`):**
+   - Módulos como chat de negociação (`NegotiationChat`), histórico de status (`DriverStatusLogModal`), verificação de documentos (`DocumentVerification`), recuperação de senha (`ForgotPasswordForm` e `/reset-password`) e painel de diagnóstico (`DeveloperPage`) comunicam-se com uma instância PocketBase via `NEXT_PUBLIC_POCKETBASE_URL`.
+
+---
+
+## ⚙️ Configuração e Execução Local
 
 ### 1. Pré-requisitos
 
--   [Node.js](https://nodejs.org/) (versão 18 ou superior)
--   Um gerenciador de pacotes, como `npm`.
--   Uma conta no [GitHub](https://github.com/).
+- **Node.js 22** (ou 18+) e **npm**
 
-### 2. Clonar o Repositório
-
-```bash
-git clone <URL_DO_SEU_REPOSITORIO>
-cd <NOME_DA_PASTA_DO_PROJETO>
-```
-
-### 3. Instalar as Dependências
+### 2. Instalar Dependências
 
 ```bash
 npm install
 ```
 
-### 4. Configurar Variáveis de Ambiente
+### 3. Configurar Variáveis de Ambiente
 
-Para que o sistema de edição de conteúdo via GitHub funcione, você precisa criar um **Token de Acesso Pessoal** no GitHub.
+Copie `.env.example` para `.env.local` e preencha conforme os recursos que deseja utilizar:
 
-1.  **Crie um Token no GitHub:**
-    *   Vá para **GitHub > Settings > Developer settings > Personal access tokens > Tokens (classic)**.
-    *   Clique em **"Generate new token"**.
-    *   Dê um nome ao token (ex: `ceolin-cms`).
-    *   Selecione o escopo (permissão) `repo`.
-    *   Clique em **"Generate token"** e copie o token gerado (ex: `ghp_...`).
+```env
+# PocketBase (opcional — necessário para chat em tempo real, logs de status e reset de senha)
+NEXT_PUBLIC_POCKETBASE_URL=
+POCKETBASE_URL=
+POCKETBASE_ADMIN_EMAIL=
+POCKETBASE_ADMIN_PASSWORD=
 
-2.  **Preencha o Arquivo `.env`:**
-    *   Na raiz do seu projeto, edite o arquivo chamado `.env`.
-    *   Adicione as seguintes variáveis, substituindo pelos seus próprios valores:
-
-    ```bash
-    # .env
-
-    # Token de acesso pessoal do GitHub que você acabou de criar
-    GITHUB_TOKEN="ghp_seu_token_aqui"
-
-    # Seu nome de usuário ou organização no GitHub
-    GITHUB_REPO_OWNER="seu-usuario-github"
-
-    # O nome exato deste repositório
-    GITHUB_REPO_NAME="nome-do-repositorio"
-    ```
-
-> **Nota de Segurança:** O arquivo `.env` geralmente é ignorado pelo Git, mantendo seu token seguro. Ao fazer o deploy para produção (ex: Vercel), você precisará configurar essas mesmas variáveis de ambiente nas configurações do seu projeto na plataforma de hospedagem.
-
-### 5. Execute o Projeto
-
-Com tudo configurado, execute o servidor de desenvolvimento:
-
-```bash
-npm run dev
+# GitHub Content Sync API (necessário para leitura/gravação em /api/save-content)
+GITHUB_TOKEN=
+GITHUB_REPO_OWNER=
+GITHUB_REPO_NAME=
 ```
 
-O aplicativo estará disponível em **`http://localhost:3000`**.
+> **Atenção:** Sem `GITHUB_TOKEN`, `GITHUB_REPO_OWNER` e `GITHUB_REPO_NAME`, a rota `/api/save-content` retorna HTTP `500`. Funcionalidades que importam `src/database/banco.json` localmente (como login e listagem inicial de motoristas) continuam operando sem essas variáveis.
+
+### 4. Scripts Disponíveis
+
+```bash
+npm run dev        # Inicia o servidor de desenvolvimento na porta 3000 (0.0.0.0)
+npm run build      # Gera o build de produção (Next.js standalone)
+npm run start      # Inicia o servidor de produção
+npm run typecheck  # Executa verificação de tipos TypeScript (tsc --noEmit)
+npm run lint       # Executa o linter do Next.js
+npm run pb:setup   # Importa pocketbase_schema.json para uma instância PocketBase
+```
+
+Acesse **`http://localhost:3000`**.
 
 ---
 
-## ✨ Funcionalidades
+## 📁 Estrutura Principal
 
--   **Painel do Administrador**: Gerenciamento de usuários e verificação de documentos, com todas as alterações salvas diretamente no repositório.
--   **Painel do Motorista**: Visualização de solicitações, gerenciamento de status, perfil e histórico.
--   **Painel do Passageiro**: Solicitação de corrida, visualização de motoristas e histórico.
--   **Painel do Atendente**: Focado em suporte, com acesso a listas de usuários e painel de conversas.
+```text
+├── docs/
+│   ├── blueprint.md                  # Especificação de funcionalidades e design
+│   └── painel-edicao-sem-banco.md    # Fluxo "Git as a CMS" (/api/save-content)
+├── public/                           # Ícones, manifest PWA, service worker e áudios
+├── src/
+│   ├── app/                          # Rotas App Router e API /api/save-content
+│   ├── components/
+│   │   ├── admin/                    # Painel admin, gestão de usuários e diagnóstico
+│   │   ├── auth/                     # Modais e formulários de login por perfil
+│   │   ├── driver/                   # Painel, corridas, chat e perfil do motorista
+│   │   ├── operator/                 # Monitoramento de frota e suporte
+│   │   ├── passenger/                # Dashboard, solicitação e histórico do passageiro
+│   │   ├── shared/                   # Header, layout, footer, logo e modais comuns
+│   │   └── ui/                       # Componentes base shadcn/ui
+│   ├── contexts/                     # AuthContext (sessão via localStorage)
+│   ├── database/                     # banco.json e banco.csv
+│   ├── hooks/                        # useAuth, useDatabaseManager, sons e toast
+│   ├── lib/                          # Cliente PocketBase e utilitários
+│   └── scripts/                      # Scripts de setup do schema PocketBase
+├── MOBILE_APP_GUIDE.md               # Requisitos para versão mobile nativa
+└── src/UML_GUIDE.md                  # Entidades e relacionamentos de dados
+```
+
+---
+
+## 📚 Documentação Complementar
+
+- [Fluxo CMS sem Banco de Dados (`docs/painel-edicao-sem-banco.md`)](./docs/painel-edicao-sem-banco.md)
+- [Blueprint do Produto (`docs/blueprint.md`)](./docs/blueprint.md)
+- [Guia de Entidades / UML (`src/UML_GUIDE.md`)](./src/UML_GUIDE.md)
+- [Guia para Aplicativo Móvel (`MOBILE_APP_GUIDE.md`)](./MOBILE_APP_GUIDE.md)

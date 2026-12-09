@@ -310,7 +310,7 @@ export default function UserManagement({ preselectedUser, onUserSelect }: UserMa
                           <AvatarImage src={sender?.avatar ? getAvatarUrl(sender, sender.avatar) : ''} />
                           <AvatarFallback>{sender?.name?.substring(0,2).toUpperCase() || '??'}</AvatarFallback>
                        </Avatar>
-                      <div className={`rounded-lg p-3 text-sm shadow-sm max-w-xs ${isMe ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-white rounded-tl-none'}`}>
+                      <div className={`rounded-lg p-3 text-sm shadow-sm max-w-xs ${isMe ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-card text-card-foreground border rounded-tl-none'}`}>
                            <p className="font-bold">{isMe ? 'Você' : sender?.name}</p>
                           <p>{msg.text}</p>
                       </div>

@@ -6,7 +6,16 @@ import { AuthContext, AuthContextType } from '@/contexts/AuthContext';
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth deve ser usado dentro de um AuthProvider');
+    return {
+      user: null,
+      isLoggedIn: false,
+      isLoading: true,
+      login: async () => {
+        throw new Error('Sessão ainda inicializando.');
+      },
+      logout: () => {},
+      setUser: () => {},
+    };
   }
   return context;
 };

@@ -13,7 +13,7 @@ export default function DocsPage() {
             <div className="flex justify-center mb-4 w-48 mx-auto">
                 <Logo />
             </div>
-            <h1 className="text-4xl font-bold font-headline text-slate-800">Central de Ajuda e Documentação</h1>
+            <h1 className="text-4xl font-bold font-headline text-foreground">Central de Ajuda e Documentação</h1>
             <p className="text-muted-foreground mt-2 text-lg">
                 Tudo o que você precisa saber para usar o CEOLIN Mobilidade Urbana.
             </p>

@@ -11,6 +11,7 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import type { RideRecord } from '../driver/RideRequests';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface RideRequestFormProps {
   onRideRequest: (rideData: Omit<RideRecord, 'id' | 'collectionId' | 'collectionName' | 'created' | 'updated'>) => void;
@@ -26,6 +27,11 @@ export default function RideRequestForm({ onRideRequest, isSearching, anonymousU
     const { toast } = useToast();
     const { isLoggedIn } = useAuth();
     const [isLocating, setIsLocating] = useState(false);
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     const canRequest = isLoggedIn || !!anonymousUserName;
 
@@ -151,18 +157,35 @@ export default function RideRequestForm({ onRideRequest, isSearching, anonymousU
         </div>
       </CardHeader>
       <CardContent className="flex-grow">
-        <Tabs defaultValue="local" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="local">Corrida Local</TabsTrigger>
-            <TabsTrigger value="intercity">Interior</TabsTrigger>
-          </TabsList>
-          <TabsContent value="local">
-            {renderFormContent(false)}
-          </TabsContent>
-          <TabsContent value="intercity">
-            {renderFormContent(true)}
-          </TabsContent>
-        </Tabs>
+        {!isMounted ? (
+          <div className="space-y-6">
+            <Skeleton className="h-10 w-full" />
+            <div className="pt-2 space-y-6">
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+              <Skeleton className="h-11 w-full" />
+            </div>
+          </div>
+        ) : (
+          <Tabs defaultValue="local" className="w-full" suppressHydrationWarning>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="local">Corrida Local</TabsTrigger>
+              <TabsTrigger value="intercity">Interior</TabsTrigger>
+            </TabsList>
+            <TabsContent value="local">
+              {renderFormContent(false)}
+            </TabsContent>
+            <TabsContent value="intercity">
+              {renderFormContent(true)}
+            </TabsContent>
+          </Tabs>
+        )}
       </CardContent>
     </Card>
   );

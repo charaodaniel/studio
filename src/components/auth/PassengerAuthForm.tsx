@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CardContent, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { LogOut, PenSquare, Loader2, Eye, EyeOff } from 'lucide-react';
+import { LogOut, PenSquare, Loader2, Eye, EyeOff, Shield, Car, Headset } from 'lucide-react';
 import { DialogHeader, DialogTitle, DialogDescription, Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
@@ -132,9 +132,14 @@ export default function PassengerAuthForm() {
     router.push('/');
   };
   
-  const handleRedirectToProfile = () => {
+  const handleRedirectToProfile = (targetPath?: string) => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     if (!user) return;
+
+    if (targetPath) {
+        router.push(targetPath);
+        return;
+    }
 
     if (user.role.includes('Admin')) {
         router.push('/admin');
@@ -175,9 +180,36 @@ export default function PassengerAuthForm() {
               <h2 className="text-xl font-bold font-headline">{user.name}</h2>
               <p className="text-sm text-muted-foreground">{user.email}</p>
             </div>
-            <Button variant="outline" size="sm" onClick={handleRedirectToProfile}>
-              <PenSquare className="mr-2 h-4 w-4" /> Gerenciar Perfil e Corridas
-            </Button>
+            <div className="flex flex-col gap-2 w-full max-w-xs">
+              {Array.isArray(user.role) && user.role.length > 1 ? (
+                <>
+                  {user.role.includes('Admin') && (
+                    <Button variant="outline" size="sm" onClick={() => handleRedirectToProfile('/admin')}>
+                      <Shield className="mr-2 h-4 w-4" /> Painel Administrativo
+                    </Button>
+                  )}
+                  {user.role.includes('Motorista') && (
+                    <Button variant="outline" size="sm" onClick={() => handleRedirectToProfile('/driver')}>
+                      <Car className="mr-2 h-4 w-4" /> Painel do Motorista
+                    </Button>
+                  )}
+                  {user.role.includes('Atendente') && (
+                    <Button variant="outline" size="sm" onClick={() => handleRedirectToProfile('/operator')}>
+                      <Headset className="mr-2 h-4 w-4" /> Painel do Atendente
+                    </Button>
+                  )}
+                  {user.role.includes('Passageiro') && (
+                    <Button variant="outline" size="sm" onClick={() => handleRedirectToProfile('/passenger')}>
+                      <PenSquare className="mr-2 h-4 w-4" /> Meu Perfil de Passageiro
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => handleRedirectToProfile()}>
+                  <PenSquare className="mr-2 h-4 w-4" /> Gerenciar Perfil e Corridas
+                </Button>
+              )}
+            </div>
           </div>
            <div className="p-4 border-t">
             <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>

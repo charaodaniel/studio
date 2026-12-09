@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import PocketBase from 'pocketbase';
 import Link from "next/link";
+import FirebaseMirrorCard from "../shared/FirebaseMirrorCard";
 
 type TestStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -48,12 +49,14 @@ export default function DeveloperPage() {
     };
     
     return (
-        <div className="bg-slate-50 min-h-screen">
+        <div className="bg-muted/40 min-h-screen">
             <div className="container mx-auto p-4 sm:p-8">
                 <header className="mb-8">
-                    <h1 className="text-4xl font-bold font-headline text-slate-800">Painel do Desenvolvedor</h1>
+                    <h1 className="text-4xl font-bold font-headline text-foreground">Painel do Desenvolvedor</h1>
                     <p className="text-muted-foreground">Ferramentas de diagnóstico e configuração do backend.</p>
                 </header>
+
+                <FirebaseMirrorCard />
 
                 <Card className="mb-6">
                     <CardHeader>
@@ -114,7 +117,7 @@ export default function DeveloperPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2">
-                        <div className="flex items-center justify-between p-3 border rounded-md bg-slate-100">
+                        <div className="flex items-center justify-between p-3 border rounded-md bg-muted">
                             <div className="flex items-center gap-4">
                                 <div>
                                     <p className="font-mono text-sm">NEXT_PUBLIC_POCKETBASE_URL</p>

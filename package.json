@@ -12,6 +12,7 @@
     "pb:setup": "node src/scripts/setup-pocketbase.js"
   },
   "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@hookform/resolvers": "^3.9.0",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-alert-dialog": "^1.1.1",
@@ -38,6 +39,8 @@
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "embla-carousel-react": "^8.1.6",
+    "eslint": "^10.16.0",
+    "firebase": "^13.4.0",
     "howler": "^2.2.4",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2",

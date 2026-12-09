@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Operational user and driver directory record mirrored from GitHub without images or PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable user identifier matching banco.json.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the user.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "array",
+          "description": "Assigned application roles (up to 4 values: Passageiro, Motorista, Admin, Atendente)."
+        },
+        "isDriver": {
+          "type": "boolean",
+          "description": "Derived flag indicating whether the user holds the Motorista role."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Whether the user account is disabled."
+        },
+        "driver_status": {
+          "type": "string",
+          "description": "Operational availability status of a driver.",
+          "enum": ["online", "offline", "urban-trip", "rural-trip"],
+          "maxLength": 20
+        },
+        "driver_vehicle_model": {
+          "type": "string",
+          "description": "Vehicle model name for drivers.",
+          "maxLength": 120
+        },
+        "driver_vehicle_plate": {
+          "type": "string",
+          "description": "Vehicle license plate for drivers.",
+          "maxLength": 20
+        },
+        "driver_fare_type": {
+          "type": "string",
+          "description": "Fare calculation mode.",
+          "enum": ["fixed", "km"],
+          "maxLength": 10
+        },
+        "driver_fixed_rate": {
+          "type": "number",
+          "description": "Fixed urban fare in BRL."
+        },
+        "driver_km_rate": {
+          "type": "number",
+          "description": "Per-kilometer fare in BRL."
+        },
+        "driver_accepts_rural": {
+          "type": "boolean",
+          "description": "Whether driver accepts rural/intercity rides."
+        },
+        "created": {
+          "type": "string",
+          "description": "Original ISO creation timestamp from banco.json.",
+          "maxLength": 64
+        },
+        "updated": {
+          "type": "string",
+          "description": "Latest ISO update timestamp from banco.json.",
+          "maxLength": 64
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID that created or owns this mirrored record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of document creation in Firestore."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last document update in Firestore."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "isDriver",
+        "disabled",
+        "created",
+        "updated",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivatePii": {
+      "title": "UserPrivatePii",
+      "description": "Isolated PII record for a user (no images, passwords, or base64 blobs).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Parent user ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address.",
+          "maxLength": 254
+        },
+        "phone": {
+          "type": "string",
+          "description": "User phone number.",
+          "maxLength": 30
+        },
+        "driver_cnpj": {
+          "type": "string",
+          "description": "Driver CNPJ identifier.",
+          "maxLength": 32
+        },
+        "driver_pix_key": {
+          "type": "string",
+          "description": "Driver PIX payment key.",
+          "maxLength": 140
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this PII document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update."
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "phone",
+        "driver_cnpj",
+        "driver_pix_key",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Ride": {
+      "title": "Ride",
+      "description": "Ride history record mirrored from GitHub without any images.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable ride identifier matching banco.json.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "driver": {
+          "type": "string",
+          "description": "Driver user ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "passenger": {
+          "type": "string",
+          "description": "Passenger user ID or empty string when anonymous.",
+          "maxLength": 128
+        },
+        "passenger_anonymous_name": {
+          "type": "string",
+          "description": "Anonymous passenger label when passenger ID is absent.",
+          "maxLength": 120
+        },
+        "origin_address": {
+          "type": "string",
+          "description": "Pickup origin address.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "destination_address": {
+          "type": "string",
+          "description": "Dropoff destination address.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "fare": {
+          "type": "number",
+          "description": "Ride fare amount in BRL."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current ride lifecycle status.",
+          "enum": ["requested", "accepted", "in_progress", "completed", "canceled"],
+          "maxLength": 20
+        },
+        "started_by": {
+          "type": "string",
+          "description": "Who initiated the ride.",
+          "enum": ["passenger", "driver"],
+          "maxLength": 20
+        },
+        "is_negotiated": {
+          "type": "boolean",
+          "description": "Whether fare is negotiated."
+        },
+        "scheduled_for": {
+          "type": "string",
+          "description": "Optional scheduled ISO timestamp.",
+          "maxLength": 64
+        },
+        "ride_description": {
+          "type": "string",
+          "description": "Optional notes for the ride.",
+          "maxLength": 500
+        },
+        "created": {
+          "type": "string",
+          "description": "Original ISO creation timestamp from banco.json.",
+          "maxLength": 64
+        },
+        "updated": {
+          "type": "string",
+          "description": "Latest ISO update timestamp from banco.json.",
+          "maxLength": 64
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID that created or mirrored this ride.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "driverEmail": {
+          "type": "string",
+          "description": "Driver email used for participant authorization.",
+          "maxLength": 254
+        },
+        "passengerEmail": {
+          "type": "string",
+          "description": "Passenger email used for participant authorization.",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update."
+        }
+      },
+      "required": [
+        "id",
+        "driver",
+        "origin_address",
+        "destination_address",
+        "fare",
+        "status",
+        "started_by",
+        "is_negotiated",
+        "created",
+        "updated",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Operational user directory and driver tariff profiles (no PII, no avatars/images)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivatePii"
+      },
+      "description": "Isolated PII subcollection (email, phone, cnpj, pix_key) accessible only to owner or verified admins."
+    },
+    "/rides/{rideId}": {
+      "schema": {
+        "$ref": "#/entities/Ride"
+      },
+      "description": "Ride history mirrored from GitHub without images."
+    }
+  }
+}

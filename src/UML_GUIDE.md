@@ -1,36 +1,37 @@
 # Guia para Criação de Diagrama UML (CEOLIN)
 
-Este documento serve como um guia para a criação de diagramas UML, como o Diagrama de Classes, que representa a estrutura de dados e as relações entre as entidades do aplicativo.
+Este documento serve como guia para modelagem UML (Diagrama de Classes) das entidades e relacionamentos utilizados no aplicativo **CEOLIN Mobilidade Urbana**, refletindo a estrutura de `src/database/banco.json` e das coleções PocketBase associadas (`pocketbase_schema.json`).
 
 ---
 
 ## 1. Diagrama de Classes
 
-O Diagrama de Classes é a base para entender a estrutura de dados. Cada "Classe" abaixo representa um tipo de objeto no nosso "banco de dados" (`src/database/banco.json`).
-
 ### Entidades (Classes)
 
-1.  **User**: Representa todos os tipos de usuários da plataforma.
-2.  **Ride**: Representa uma corrida, desde a solicitação até a finalização.
-3.  **Chat**: Representa uma conversa entre dois ou mais usuários.
-4.  **Message**: Representa uma única mensagem dentro de um chat.
-5.  **DriverDocument**: Armazena os documentos enviados por um motorista.
-6.  **DriverStatusLog**: Registra as mudanças de status de um motorista (online, offline, etc.).
+1. **User**: Representa todos os perfis de usuários da plataforma.
+2. **Ride**: Representa uma corrida, desde a solicitação até a finalização ou cancelamento.
+3. **Chat**: Representa uma conversa entre dois ou mais usuários.
+4. **Message**: Representa uma mensagem dentro de um chat.
+5. **DriverDocument**: Armazena os documentos enviados por um motorista.
+6. **DriverStatusLog**: Registra o histórico de mudanças de status de um motorista (coleção `driver_status_logs` no PocketBase).
+7. **InstitutionalInfo**: Armazena os dados institucionais da empresa exibidos na plataforma.
 
 ---
 
 ### Atributos e Relacionamentos
 
 #### **Classe: User**
-Representa um usuário (Passageiro, Motorista, Admin ou Atendente).
+Representa um usuário (`Passageiro`, `Motorista`, `Admin` ou `Atendente`).
 
 **Atributos:**
 - `id`: String (PK)
+- `collectionId`: String (Opcional, compatibilidade PocketBase)
+- `collectionName`: String (Opcional, compatibilidade PocketBase)
 - `name`: String
 - `email`: String
-- `avatar`: String (Data URI)
+- `avatar`: String (Caminho estático ou Data URI Base64)
 - `phone`: String
-- `role`: Array de Strings (`"Passageiro"`, `"Motorista"`, `"Admin"`, `"Atendente"`)
+- `role`: Array de Strings ou String (`"Passageiro"`, `"Motorista"`, `"Admin"`, `"Atendente"`)
 - `driver_status`: String (`"online"`, `"offline"`, `"urban-trip"`, `"rural-trip"`)
 - `driver_vehicle_model`: String
 - `driver_vehicle_plate`: String
@@ -41,7 +42,9 @@ Representa um usuário (Passageiro, Motorista, Admin ou Atendente).
 - `driver_km_rate`: Number
 - `driver_accepts_rural`: Boolean
 - `disabled`: Boolean
-- `password_placeholder`: String (Apenas para prototipagem)
+- `password_placeholder`: String (Apenas para prototipagem em `banco.json`)
+- `created`: DateTime (String ISO)
+- `updated`: DateTime (String ISO)
 
 ---
 
@@ -59,10 +62,11 @@ Representa uma única corrida.
 - `passenger_anonymous_name`: String (Opcional)
 - `scheduled_for`: DateTime (String ISO, Opcional)
 - `created`: DateTime (String ISO)
+- `updated`: DateTime (String ISO)
 
 **Relacionamentos:**
-- **(passenger)** `1` Ride ------ `0..1` **User** (Um Ride tem um Passageiro, identificado por `passenger: id`)
-- **(driver)** `1` Ride ------ `1` **User** (Um Ride tem um Motorista, identificado por `driver: id`)
+- **(passenger)** `1` Ride ------ `0..1` **User** (identificado por `passenger: id | null`)
+- **(driver)** `1` Ride ------ `1` **User** (identificado por `driver: id`)
 
 ---
 
@@ -75,8 +79,8 @@ Representa uma conversa.
 - `updated`: DateTime (String ISO)
 
 **Relacionamentos:**
-- **(participants)** `1` Chat ------ `2..*` **User** (Um Chat tem 2 ou mais participantes, via um array de IDs)
-- `1` Chat ------ `0..1` **Ride** (Um Chat pode estar associado a uma corrida, via `ride: id`)
+- **(participants)** `1` Chat ------ `2..*` **User** (via array de IDs)
+- `1` Chat ------ `0..1` **Ride** (via `ride: id`)
 
 ---
 
@@ -89,8 +93,8 @@ Representa uma mensagem.
 - `created`: DateTime (String ISO)
 
 **Relacionamentos:**
-- `*` Message ------ `1` **Chat** (Muitas mensagens pertencem a um único Chat, via `chat: id`)
-- **(sender)** `*` Message ------ `1` **User** (Muitas mensagens são enviadas por um único Usuário, via `sender: id`)
+- `*` Message ------ `1` **Chat** (via `chat: id`)
+- **(sender)** `*` Message ------ `1` **User** (via `sender: id`)
 
 ---
 
@@ -100,11 +104,35 @@ Documentos do motorista.
 **Atributos:**
 - `id`: String (PK)
 - `document_type`: String (`"CNH"`, `"CRLV"`, `"VEHICLE_PHOTO"`)
-- `file`: String (Data URI)
+- `file`: String (Data URI / arquivo)
 - `is_verified`: Boolean
 
 **Relacionamentos:**
-- **(driver)** `*` DriverDocument ------ `1` **User** (Muitos documentos pertencem a um único Motorista, via `driver: id`)
+- **(driver)** `*` DriverDocument ------ `1` **User** (via `driver: id`)
+
+---
+
+#### **Classe: DriverStatusLog**
+Histórico de alterações de status do motorista (utilizado por `DriverStatusLogModal`).
+
+**Atributos:**
+- `id`: String (PK)
+- `status`: String (`"online"`, `"offline"`, `"urban-trip"`, `"rural-trip"`)
+- `created`: DateTime (String ISO)
+
+**Relacionamentos:**
+- **(driver)** `*` DriverStatusLog ------ `1` **User** (via `driver: id`)
+
+---
+
+#### **Classe: InstitutionalInfo**
+Registro único de dados institucionais em `banco.json`.
+
+**Atributos:**
+- `company_name`: String
+- `cnpj`: String
+- `support_contact`: String
+- `address`: String
 
 ---
 
@@ -115,9 +143,6 @@ Documentos do motorista.
 - `User` --*-- participa de --0..*-- `Chat`s
 - `User` --1-- envia --0..*-- `Message`s
 - `User` (Motorista) --1-- tem --0..*-- `DriverDocument`s
-
+- `User` (Motorista) --1-- gera --0..*-- `DriverStatusLog`s
 - `Ride` --1-- pode ter --0..1-- `Chat`
-
 - `Chat` --1-- contém --0..*-- `Message`s
-
-Use este guia como base para desenhar seu diagrama em uma ferramenta de modelagem UML de sua preferência.

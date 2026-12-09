@@ -34,10 +34,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const storedUserJson = localStorage.getItem(USER_STORAGE_KEY);
       if (storedUserJson) {
         const storedUser = JSON.parse(storedUserJson) as User;
-        // Verify this user still exists in our 'database'
-        const userExists = localDatabase.users.some(u => u.id === storedUser.id);
-        if (userExists) {
-            setUser(storedUser);
+        // Verify this user still exists in our 'database' and sync latest roles
+        const dbUser = localDatabase.users.find(u => u.id === storedUser.id);
+        if (dbUser) {
+            const syncedRoles = Array.isArray(dbUser.role) ? dbUser.role : [dbUser.role];
+            setUser({ ...storedUser, role: syncedRoles });
         } else {
             // User from storage doesn't exist anymore, clear it.
             localStorage.removeItem(USER_STORAGE_KEY);

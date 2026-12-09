@@ -11,6 +11,7 @@ import Logo from './Logo';
 import LoginOptionsModal from '../auth/LoginOptionsModal';
 import { useAuth } from '@/hooks/useAuth';
 import localDatabase from '@/database/banco.json';
+import { ThemeToggle } from './ThemeToggle';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: Array<string>;
@@ -108,6 +109,7 @@ export function AppHeader({
           </h1>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             {installPrompt && (
               <Button onClick={handleInstallClick}>
                 <Download className="mr-2 h-4 w-4" />

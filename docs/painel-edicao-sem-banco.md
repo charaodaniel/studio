@@ -1,53 +1,48 @@
 # Guia: Como Funciona o "CMS Sem Banco de Dados" com GitHub
 
-Este documento explica a arquitetura por trás do sistema de edição de conteúdo do nosso aplicativo. Em vez de usar um banco de dados tradicional, utilizamos o próprio repositório do GitHub como nossa fonte de dados, uma abordagem conhecida como **"Git as a CMS"**.
-
-Isso nos dá um controle de versão natural para o conteúdo e simplifica drasticamente a infraestrutura.
+Este documento explica a arquitetura por trás do sistema de edição e persistência de conteúdo do aplicativo **CEOLIN Mobilidade Urbana**. Em vez de depender exclusivamente de um banco de dados tradicional, o projeto utiliza o próprio repositório do GitHub como fonte de dados para entidades principais, abordagem conhecida como **"Git as a CMS"**.
 
 ---
 
 ## O Conceito: "Git as a Database"
 
-A ideia central é que o arquivo de conteúdo `src/database/banco.json` dentro do nosso projeto serve como o "banco de dados". Qualquer alteração nesse arquivo, feita através de um `commit`, resulta em um novo deploy do site, atualizando o conteúdo para todos os usuários.
-
-O processo de edição e salvamento é totalmente automatizado, de modo que o administrador não precisa interagir diretamente com o Git.
+O arquivo `src/database/banco.json` dentro do repositório funciona como base de dados JSON (contendo `users`, `rides`, `documents`, `chats`, `messages` e `institutional_info`). As leituras e alterações feitas pelos painéis passam por uma API interna do Next.js, sem exigir interação manual com o Git.
 
 ---
 
-## Fluxo de Funcionamento (3 Passos)
+## Fluxo de Funcionamento
 
-O processo, desde clicar em "Salvar" no painel de admin até o site ser atualizado, acontece em três etapas principais:
+O ciclo completo, gerenciado no cliente pelo hook `src/hooks/use-database-manager.ts` e no servidor por `src/app/api/save-content/route.ts`, ocorre em três etapas:
 
-### 1. Painel de Edição (Cliente / Navegador)
+### 1. Cliente (`useDatabaseManager`)
 
--   **Onde:** Acontece no navegador do administrador, por exemplo, na página de gerenciamento de usuários.
--   **O que faz:** Um administrador preenche um formulário para adicionar ou editar um usuário.
--   **Ação:** Ao clicar em **"Salvar"**, o navegador **não** se comunica diretamente com o GitHub. Em vez disso, ele envia os dados (o conteúdo JSON atualizado do `banco.json`) para uma rota de API interna do nosso próprio aplicativo Next.js: `/api/save-content`.
--   **Por quê?** Esta é uma medida de segurança crucial. A chave de acesso ao GitHub (`GITHUB_TOKEN`) nunca é exposta no navegador, permanecendo segura em nosso servidor.
+- **Leitura inicial (`GET /api/save-content`):** Ao montar a tela, o hook solicita o conteúdo mais recente de `src/database/banco.json`.
+- **Escrita segura (`POST /api/save-content`):** Antes de salvar, o hook busca novamente a versão mais atual do arquivo, aplica a função de transformação (`getNewData(currentData)`) e envia o JSON completo formatado para o servidor.
+- **Retentativa automática em conflito:** Se duas alterações simultâneas gerarem conflito de versão (`409 CONFLICT`), o hook realiza até 3 tentativas com backoff progressivo.
 
-### 2. Nossa API Interna (Servidor)
+### 2. API Interna no Servidor (`src/app/api/save-content/route.ts`)
 
--   **Onde:** A rota `/api/save-content` é executada no servidor (na Vercel ou durante o `npm run dev` local).
--   **O que faz:** Esta rota é a ponte entre nosso aplicativo e o GitHub. Ela realiza a "mágica":
-    1.  **Recebe os Dados:** Pega o conteúdo JSON completo enviado pelo painel de edição.
-    2.  **Lê as Chaves Secretas:** Acessa as variáveis de ambiente `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, e `GITHUB_REPO_NAME`, que só existem no servidor.
-    3.  **Comunica-se com a API do GitHub:**
-        -   Primeiro, ela **busca o arquivo atual** (`banco.json`) no repositório para obter um identificador único da versão dele, chamado `sha`. A API do GitHub exige esse `sha` para garantir que estamos atualizando a versão mais recente, evitando conflitos de edição.
-        -   Em seguida, ela envia o **novo conteúdo** (codificado em Base64) para a API do GitHub, junto com o `sha` do arquivo antigo e uma mensagem de commit (ex: "CMS: Atualização em src/database/banco.json").
-    4.  **Resultado:** O GitHub recebe essa requisição, cria um novo `commit` no repositório com as alterações e retorna uma resposta de sucesso para a nossa API.
+A rota executada no servidor protege as credenciais do GitHub para que nunca sejam expostas no navegador:
 
-### 3. Deploy Automático (Plataforma de Hospedagem)
+1. Lê as variáveis de ambiente `GITHUB_TOKEN`, `GITHUB_REPO_OWNER` e `GITHUB_REPO_NAME`.
+2. **No `GET`:** Busca `src/database/banco.json` na API do GitHub (com `cache: 'no-store'`), decodifica o conteúdo Base64, atualiza o cache local do `sha` e retorna `{ content }`.
+3. **No `POST`:** Obtém o `sha` atual (via cache ou requisição ao GitHub), codifica o novo JSON em Base64 e envia um `PUT` para a API do GitHub criando um commit com a mensagem `CMS: Atualização em src/database/banco.json`.
+   - Caso o GitHub retorne status `409`, o cache do `sha` é invalidado e a API responde com `error_code: 'CONFLICT'` para que o cliente tente novamente.
 
--   **Onde:** Acontece na nossa plataforma de hospedagem (Vercel, Firebase App Hosting, etc.).
--   **O que faz:** A plataforma está configurada para "ouvir" qualquer `commit` novo na `branch` principal do nosso repositório.
--   **Ação:**
-    1.  Ao detectar o novo `commit` feito pela nossa API, a plataforma automaticamente inicia um novo processo de **build** (recria o site do zero com os dados atualizados).
-    2.  Após a conclusão do build, ela faz o **deploy**, colocando a nova versão do site no ar.
+### 3. Deploy Automático (Hospedagem)
+
+Quando conectado a uma plataforma com deploy contínuo (Vercel, Firebase App Hosting, etc.), o novo commit na branch principal dispara um novo build com o `banco.json` atualizado.
+
+---
+
+## Observações Importantes do Estado Atual
+
+- **Variáveis obrigatórias para `/api/save-content`:** Consulte `.env.example` na raiz do projeto. Sem `GITHUB_TOKEN`, `GITHUB_REPO_OWNER` e `GITHUB_REPO_NAME` definidos, `GET` e `POST` em `/api/save-content` retornam HTTP `500`.
+- **Leituras estáticas vs. API:** Alguns fluxos (como a validação de login em `src/contexts/AuthContext.tsx` e a lista inicial de motoristas em `PassengerDashboard.tsx`) ainda importam `src/database/banco.json` diretamente no bundle.
+- **Recursos em PocketBase:** Funcionalidades em tempo real (chat de negociação, logs de status de motorista, verificação de documentos e redefinição de senha) ainda utilizam `src/lib/pocketbase.ts` (`NEXT_PUBLIC_POCKETBASE_URL`).
 
 ---
 
 ## Resumo Visual
 
-`Painel Admin` ➡️ `POST para /api/save-content` ➡️ `API do GitHub (cria commit)` ➡️ `Hospedagem (detecta commit)` ➡️ `Novo Deploy do Site`
-
-Este ciclo garante que o conteúdo do site seja sempre um reflexo direto do que está na `branch` principal do nosso repositório, com um processo de atualização seguro e automatizado.
+`Componente (useDatabaseManager)` ➡️ `GET / POST /api/save-content` ➡️ `GitHub Contents API (SHA + Commit)` ➡️ `src/database/banco.json atualizado`
