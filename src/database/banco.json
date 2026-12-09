@@ -72,6 +72,30 @@
       "driver_km_rate": 2.5,
       "driver_accepts_rural": false,
       "disabled": false
+    },
+    {
+      "id": "usr_local_1796816129150",
+      "collectionId": "_pb_users_auth_",
+      "collectionName": "users",
+      "created": "2026-12-09T11:35:29.150Z",
+      "updated": "2026-12-09T11:35:29.150Z",
+      "name": "DANIEL CHARAO MACHADO",
+      "email": "daniel.kokynhw@gmail.com",
+      "phone": "55996393353",
+      "role": [
+        "Motorista"
+      ],
+      "avatar": "",
+      "password_placeholder": "Dcm02061994@",
+      "driver_status": "offline",
+      "driver_vehicle_model": "",
+      "driver_vehicle_plate": "",
+      "driver_cnpj": "",
+      "driver_pix_key": "",
+      "driver_fare_type": "km",
+      "driver_km_rate": 2.5,
+      "driver_accepts_rural": false,
+      "disabled": false
     }
   ],
   "rides": [
